@@ -1,0 +1,183 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ORGANISER
+  ADMIN
+}
+
+enum EventType {
+  MOVIE
+  CONCERT
+}
+
+enum SeatStatus {
+  AVAILABLE
+  HELD
+  BOOKED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum WaitlistStatus {
+  WAITING
+  OFFERED
+  EXPIRED
+  FULFILLED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(CUSTOMER)
+  createdAt DateTime @default(now())
+
+  venues          Venue[]
+  organisedEvents Event[]
+  bookings        Booking[]
+  heldSeats       ShowSeat[] @relation("HeldBy")
+  waitlistEntries Waitlist[]
+}
+
+model Venue {
+  id        String   @id @default(cuid())
+  name      String
+  address   String
+  createdBy String
+  createdAt DateTime @default(now())
+
+  admin      User           @relation(fields: [createdBy], references: [id])
+  categories SeatCategory[]
+  seats      Seat[]
+  events     Event[]
+}
+
+model SeatCategory {
+  id      String @id @default(cuid())
+  venueId String
+  name    String
+  color   String @default("#3B82F6")
+
+  venue    Venue          @relation(fields: [venueId], references: [id])
+  seats    Seat[]
+  pricing  EventPricing[]
+  waitlist Waitlist[]
+}
+
+model Seat {
+  id         String @id @default(cuid())
+  venueId    String
+  categoryId String
+  row        String
+  number     Int
+  label      String
+
+  venue     Venue        @relation(fields: [venueId], references: [id])
+  category  SeatCategory @relation(fields: [categoryId], references: [id])
+  showSeats ShowSeat[]
+
+  @@unique([venueId, row, number])
+}
+
+model Event {
+  id          String    @id @default(cuid())
+  title       String
+  type        EventType
+  description String    @default("")
+  venueId     String
+  organiserId String
+  date        DateTime
+  imageUrl    String?
+  createdAt   DateTime  @default(now())
+
+  venue     Venue          @relation(fields: [venueId], references: [id])
+  organiser User           @relation(fields: [organiserId], references: [id])
+  pricing   EventPricing[]
+  showSeats ShowSeat[]
+  bookings  Booking[]
+  waitlist  Waitlist[]
+}
+
+model EventPricing {
+  id         String @id @default(cuid())
+  eventId    String
+  categoryId String
+  price      Float
+
+  event    Event        @relation(fields: [eventId], references: [id])
+  category SeatCategory @relation(fields: [categoryId], references: [id])
+
+  @@unique([eventId, categoryId])
+}
+
+model ShowSeat {
+  id            String     @id @default(cuid())
+  eventId       String
+  seatId        String
+  status        SeatStatus @default(AVAILABLE)
+  heldById      String?
+  heldAt        DateTime?
+  holdExpiresAt DateTime?
+  bookingId     String?
+
+  event   Event    @relation(fields: [eventId], references: [id])
+  seat    Seat     @relation(fields: [seatId], references: [id])
+  heldBy  User?    @relation("HeldBy", fields: [heldById], references: [id])
+  booking Booking? @relation(fields: [bookingId], references: [id])
+
+  bookingSeats BookingSeat[]
+
+  @@unique([eventId, seatId])
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  reference   String        @unique
+  userId      String
+  eventId     String
+  totalAmount Float
+  status      BookingStatus @default(CONFIRMED)
+  qrCode      String?       @db.Text
+  createdAt   DateTime      @default(now())
+
+  user      User          @relation(fields: [userId], references: [id])
+  event     Event         @relation(fields: [eventId], references: [id])
+  seats     BookingSeat[]
+  showSeats ShowSeat[]
+}
+
+model BookingSeat {
+  id         String @id @default(cuid())
+  bookingId  String
+  showSeatId String
+
+  booking  Booking  @relation(fields: [bookingId], references: [id])
+  showSeat ShowSeat @relation(fields: [showSeatId], references: [id])
+}
+
+model Waitlist {
+  id             String         @id @default(cuid())
+  userId         String
+  eventId        String
+  categoryId     String
+  position       Int
+  status         WaitlistStatus @default(WAITING)
+  offerExpiresAt DateTime?
+  createdAt      DateTime       @default(now())
+
+  user     User         @relation(fields: [userId], references: [id])
+  event    Event        @relation(fields: [eventId], references: [id])
+  category SeatCategory @relation(fields: [categoryId], references: [id])
+}

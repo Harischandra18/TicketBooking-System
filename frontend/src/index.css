@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .btn-primary {
+    @apply bg-brand-red hover:bg-red-600 text-white font-bold py-3 px-6 rounded-full transition-all duration-200 transform hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center shadow-lg shadow-brand-red/20;
+  }
+  
+  .btn-secondary {
+    @apply bg-neutral-800 hover:bg-neutral-700 text-white font-bold py-3 px-6 rounded-full transition-all duration-200 active:scale-95;
+  }
+
+  .input-field {
+    @apply w-full bg-neutral-900 border border-neutral-800 rounded-2xl px-4 py-3 text-white focus:outline-none focus:border-brand-red focus:ring-1 focus:ring-brand-red transition-all;
+  }
+
+  .card {
+    @apply bg-brand-card border border-neutral-800/50 rounded-3xl p-6 shadow-2xl;
+  }
+}
+
+/* Hide scrollbar for cleaner look */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #262626;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #404040;
+}
+
+/* Custom Scrollbar for Seat Map */
+.seat-map-container::-webkit-scrollbar {
+  height: 8px;
+}
+.seat-map-container::-webkit-scrollbar-track {
+  background: #1f2937;
+  border-radius: 4px;
+}
+.seat-map-container::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 4px;
+}
+.seat-map-container::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
