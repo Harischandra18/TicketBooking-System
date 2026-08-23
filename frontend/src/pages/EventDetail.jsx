@@ -21,7 +21,8 @@ function EventDetail() {
     fetchEventDetails();
     
     // Setup Socket.IO
-    const socket = io('/', { path: '/socket.io' });
+    const socketUrl = import.meta.env.VITE_SOCKET_URL || '/';
+    const socket = io(socketUrl, { path: '/socket.io' });
     
     socket.emit('join-event', { eventId: id });
     
