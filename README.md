@@ -69,6 +69,3 @@ The `npm run db:seed` command automatically provisions the following test accoun
 - **Admin**: `admin@test.com` (Password: `password123`)
 - **Organiser**: `organiser@test.com` (Password: `password123`)
 - **Customer**: `customer@test.com` (Password: `password123`)
-
-## 🏆 Hackathon Submission Notes
-This project demonstrates advanced architectural patterns typically required in enterprise e-commerce systems, including distributed locks, state-machine waitlists, and real-time bidirectional syncing. For a deep dive into the technical architecture, please refer to the `SYSTEM_DESIGN.md` document.
